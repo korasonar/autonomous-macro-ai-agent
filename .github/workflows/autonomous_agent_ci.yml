@@ -1,0 +1,34 @@
+name: Autonomous Macro & AI Ops Briefing
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 14 * * 1,5'
+
+permissions:
+  contents: write
+
+jobs:
+  run-orchestrator:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Execute Multi-Source Orchestrator & Grounding Guard
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python src/orchestrator_agent.py
+
+      - name: Publish Daily Executive Briefing
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add reports/daily_macro_briefing.json reports/daily_macro_briefing.md
+          git diff --staged --quiet || git commit -m "chore(agent): publish verified daily macro & AI ops briefing"
+          git push
