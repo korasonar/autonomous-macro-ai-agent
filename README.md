@@ -1,4 +1,4 @@
-# Autonomous Multi-Source Macro & AI Operations Agent
+#Multi-Source Macro & AI Operations Agent
 
 End-to-end **Agentic AI Orchestrator** built on Python 3.11+ standard library that aggregates live telemetry from three independent production pipelines (`macro-liquidity-etl-warehouse`, `llm-structured-eval-pipeline`, and `rag-financial-docs-auditor`), synthesizes a deterministic daily risk briefing via Gemini 2.5 Flash (`temperature: 0.0`), and enforces automated cross-source numerical grounding before publishing.
 
