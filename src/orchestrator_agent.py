@@ -8,9 +8,52 @@ from pathlib import Path
 from typing import Any
 
 from context_aggregator import collect_ecosystem_state
-from hallucination_guard import verify_briefing
+from hallucination_guard import GroundingAuditError, verify_briefing
 
 GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"]
+
+TRANSIENT_HTTP = {408, 429, 500, 502, 503, 504}
+
+
+def _post_gemini(model: str, payload: dict, api_key: str, timeout: int) -> dict:
+    """POST a Gemini; reintenta 2 veces ante errores temporales (cuota, servidor saturado, red)."""
+    import time
+    endpoint = (
+        "https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{model}:generateContent?key={api_key}"
+    )
+    data = json.dumps(payload).encode("utf-8")
+    for attempt in range(3):
+        req = urllib.request.Request(
+            endpoint, data=data, headers={"Content-Type": "application/json"}, method="POST"
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            if e.code in TRANSIENT_HTTP and attempt < 2:
+                time.sleep(5 * (attempt + 1))
+                continue
+            raise
+        except (urllib.error.URLError, TimeoutError):
+            if attempt < 2:
+                time.sleep(5 * (attempt + 1))
+                continue
+            raise
+    raise RuntimeError("unreachable")
+
+
+def _gen_config(model: str, max_tokens: int) -> dict:
+    cfg: dict = {"temperature": 0.0, "maxOutputTokens": max_tokens}
+    if model.startswith("gemini-2.5"):
+        # Sin presupuesto de "thinking": si no, el razonamiento interno se come los tokens
+        # y la respuesta llega vacía o cortada.
+        cfg["thinkingConfig"] = {"thinkingBudget": 0}
+    return cfg
+
+
+def _candidate_text(body: dict) -> str:
+    return body["candidates"][0]["content"]["parts"][0]["text"].strip()
 
 
 def build_agent_prompt(state: dict[str, Any]) -> str:
@@ -28,36 +71,31 @@ def build_agent_prompt(state: dict[str, Any]) -> str:
     )
 
 
-def invoke_llm_or_deterministic_fallback(state: dict[str, Any], api_key: str) -> tuple[dict[str, Any], str]:
-    if api_key:
-        prompt = build_agent_prompt(state)
+def invoke_llm(state: dict[str, Any], api_key: str) -> tuple[dict[str, Any], str] | None:
+    prompt = build_agent_prompt(state)
+    last_error = ""
+    for model in GEMINI_MODELS:
         payload = {
             "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0.0, "maxOutputTokens": 350},
+            "generationConfig": _gen_config(model, 600),
         }
-        data = json.dumps(payload).encode("utf-8")
-        for model in GEMINI_MODELS:
-            endpoint = (
-                f"https://generativelanguage.googleapis.com/v1beta/models/"
-                f"{model}:generateContent?key={api_key}"
-            )
-            req = urllib.request.Request(
-                endpoint,
-                data=data,
-                headers={"Content-Type": "application/json"},
-                method="POST",
-            )
-            try:
-                with urllib.request.urlopen(req, timeout=20) as resp:
-                    body = json.loads(resp.read().decode("utf-8"))
-                raw = body["candidates"][0]["content"]["parts"][0]["text"].strip()
-                cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw)
-                return json.loads(cleaned), f"LIVE_ORCHESTRATOR:{model}"
-            except urllib.error.HTTPError as e:
-                if e.code == 404:
-                    continue
-                raise
+        try:
+            raw = _candidate_text(_post_gemini(model, payload, api_key, timeout=20))
+            cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw)
+            return json.loads(cleaned), f"LIVE_ORCHESTRATOR:{model}"
+        except urllib.error.HTTPError as e:
+            last_error = f"HTTP {e.code}"
+            if e.code == 404:
+                continue
+            break
+        except (urllib.error.URLError, TimeoutError, KeyError, IndexError, ValueError) as e:
+            last_error = type(e).__name__
+            continue
+    print(f"[aviso] Gemini no respondió ({last_error}); uso la síntesis sin modelo.")
+    return None
 
+
+def deterministic_briefing(state: dict[str, Any]) -> tuple[dict[str, Any], str]:
     macro = state["macro"]
     llm_eval = state["llm_eval"]
     rag = state["rag_audit"]
@@ -103,8 +141,22 @@ def main() -> None:
     run_ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     state = collect_ecosystem_state()
-    briefing, engine = invoke_llm_or_deterministic_fallback(state, api_key)
-    verify_briefing(briefing, state)
+    briefing, engine = None, ""
+    if api_key:
+        result = invoke_llm(state, api_key)
+        if result is not None:
+            briefing, engine = result
+            try:
+                verify_briefing(briefing, state)
+            except GroundingAuditError as e:
+                # El guardián rechazó la salida del modelo: se descarta y se usa la versión sin modelo.
+                print(f"[guardia] Salida del modelo rechazada: {e}")
+                briefing = None
+    if briefing is None:
+        briefing, engine = deterministic_briefing(state)
+        if api_key:
+            engine += "(FALLBACK)"
+        verify_briefing(briefing, state)
 
     payload_out = {
         "generated_at_utc": run_ts,
