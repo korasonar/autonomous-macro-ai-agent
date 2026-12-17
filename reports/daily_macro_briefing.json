@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-17T18:53:47Z",
+  "generated_at_utc": "2026-12-17T19:18:06Z",
   "engine": "OFFLINE_DETERMINISTIC_SYNTHESIS(FALLBACK)",
   "upstream_sources": [
     "MACRO-ETL",
@@ -13,7 +13,7 @@
     "cited_signals": [
       "Fed Funds Rate holding at 3.75% with USD Index at 122.4 [MACRO-ETL]",
       "Live extraction pipeline achieved 100.0% schema compliance across 6 audits [LLM-EVAL]",
-      "Grounded RAG auditor verified 100.0% faithfulness across 4 test queries [RAG-AUDIT]"
+      "Grounded RAG auditor verified 75.0% faithfulness across 4 test queries [RAG-AUDIT]"
     ]
   }
 }

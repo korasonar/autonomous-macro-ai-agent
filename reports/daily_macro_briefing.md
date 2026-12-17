@@ -1,6 +1,6 @@
 # Autonomous Daily Macro & AI Ops Briefing
 
-- **Generated (UTC):** `2026-12-17T18:53:47Z`
+- **Generated (UTC):** `2026-12-17T19:18:06Z`
 - **Orchestration Engine:** `OFFLINE_DETERMINISTIC_SYNTHESIS(FALLBACK)`
 - **Active Upstream Feeds:** `MACRO-ETL, LLM-EVAL, RAG-AUDIT`
 - **Macro Risk Regime:** **RISK_ON**
@@ -14,4 +14,4 @@ Macro liquidity sits in LIQUIDITY_EXPANSION with Fed Funds at 3.75% and USD Inde
 
 - Fed Funds Rate holding at 3.75% with USD Index at 122.4 [MACRO-ETL]
 - Live extraction pipeline achieved 100.0% schema compliance across 6 audits [LLM-EVAL]
-- Grounded RAG auditor verified 100.0% faithfulness across 4 test queries [RAG-AUDIT]
+- Grounded RAG auditor verified 75.0% faithfulness across 4 test queries [RAG-AUDIT]
