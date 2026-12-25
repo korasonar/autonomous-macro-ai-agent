@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-21T15:13:17Z",
+  "generated_at_utc": "2026-12-25T15:04:36Z",
   "engine": "OFFLINE_DETERMINISTIC_SYNTHESIS(FALLBACK)",
   "upstream_sources": [
     "MACRO-ETL",
@@ -12,7 +12,7 @@
     "executive_thesis": "Macro liquidity sits in LIQUIDITY_EXPANSION with Fed Funds at 3.75% and USD Index at 122.4, while upstream AI pipelines maintain full schema and RAG integrity.",
     "cited_signals": [
       "Fed Funds Rate holding at 3.75% with USD Index at 122.4 [MACRO-ETL]",
-      "Live extraction pipeline achieved 100.0% schema compliance across 12 audits [LLM-EVAL]",
+      "Live extraction pipeline achieved 100.0% schema compliance across 15 audits [LLM-EVAL]",
       "Grounded RAG auditor verified 100.0% faithfulness across 4 test queries [RAG-AUDIT]"
     ]
   }
