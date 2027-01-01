@@ -1,18 +1,17 @@
 # Autonomous Daily Macro & AI Ops Briefing
 
-- **Generated (UTC):** `2026-12-28T15:12:23Z`
+- **Generated (UTC):** `2027-01-01T15:10:35Z`
 - **Orchestration Engine:** `LIVE_ORCHESTRATOR:gemini-2.5-flash`
 - **Active Upstream Feeds:** `MACRO-ETL, LLM-EVAL, RAG-AUDIT`
-- **Macro Risk Regime:** **RISK_ON**
-- **DCA Execution Stance:** **STANDARD_ALLOCATION**
+- **Macro Risk Regime:** **DEFENSIVE_NEUTRAL**
+- **DCA Execution Stance:** **STAGGERED_LIMIT**
 
 ## Executive Thesis
 
-Global liquidity regime is currently characterized as LIQUIDITY_EXPANSION with a fed_funds_rate_pct of 3.75 and fed_total_assets_musd of 7095000.0. LLM evaluation audits demonstrate high quality with a schema_pass_rate_pct of 100.0 across 18 total_audited instances. RAG audit confirms complete operational alignment with a faithfulness_pass_rate_pct of 100.0 on 4 queries_evaluated.
+The current liquidity regime is classified as LIQUIDITY_EXPANSION with a fed funds rate of 3.75 pct and a usd broad index of 122.4, while LLM evaluation shows a schema pass rate of 100.0 pct across 18 total audited instances and RAG audit registers a faithfulness pass rate of 75.0 pct across 4 queries evaluated.
 
 ## Verified Cross-Pipeline Signals
 
-- Macro liquidity regime is LIQUIDITY_EXPANSION with Fed funds rate at 3.75 percent [MACRO-ETL]
-- Total Fed assets stand at 7095000.0 million USD with USD broad index at 122.4 [MACRO-ETL]
-- LLM evaluation schema pass rate is 100.0 percent across 18 audited entities [LLM-EVAL]
-- RAG audit faithfulness pass rate is 100.0 percent across 4 evaluated queries [RAG-AUDIT]
+- Liquidity regime is LIQUIDITY_EXPANSION with fed funds rate at 3.75 pct and usd broad index at 122.4 [MACRO-ETL]
+- Schema pass rate is 100.0 pct across 18 total audited instances with recent sentiments [NEUTRAL, BULLISH, NEUTRAL] [LLM-EVAL]
+- Faithfulness pass rate is 75.0 pct across 4 queries evaluated [RAG-AUDIT]
